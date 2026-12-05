@@ -425,6 +425,7 @@
 
     <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
       <button id="btn-sound-login" class="btn-ghost"></button>
+      <button id="btn-reset-login" class="btn-ghost" style="border-color:rgba(239,68,68,0.5); color:#fca5a5;">🗑️ Reset deelnemers &amp; punten</button>
       <button id="btn-open-admin-login" class="btn-ghost hidden">⚙️ Spelleider Beheer</button>
     </div>
     <div id="login-status" class="small-muted" style="margin-top:10px;"></div>
@@ -442,6 +443,7 @@
           <button id="btn-sound-toggle" class="btn-ghost" style="padding:4px 8px; font-size:0.84rem; border:none; background:transparent;"></button>
           <input id="volume-slider" type="range" min="0.05" max="1" step="0.05" value="0.35" title="Volume aanpassen" />
         </div>
+        <button id="btn-reset-app" class="btn-ghost" style="border-color:rgba(239,68,68,0.5); color:#fca5a5;" title="Reset alle deelnemers en punten">🗑️ Reset</button>
         <button id="btn-open-admin" class="btn-ghost hidden" title="Beheer">⚙️</button>
         <button id="btn-logout" class="btn-ghost">Uitloggen</button>
       </div>
@@ -1320,6 +1322,7 @@
     let gameState = null;
     let activeSim = null;
     let lastAnimatedShotId = null;
+    let lastKnownGameId = null;
     let overlayTimer = null;
     let confettiActive = false;
     let shownWinnerGameId = null;
@@ -1402,6 +1405,22 @@
             : "Welkom bij het Sinterklaas Sjoelbaktoernooi! Deelnemers kunnen nu inloggen."
         }]
       };
+    }
+
+    async function resetAllPlayersAndScores() {
+      if (!confirm("Weet je zeker dat je alle deelnemers en punten wilt resetten?")) return;
+      await set(gameRef, createFreshSjoelGame([], 1));
+      localStorage.removeItem("sjoel_name");
+      myPlayerName = "";
+      myPlayerIndex = null;
+      shownWinnerGameId = null;
+      activeSim = null;
+      confettiActive = false;
+      stopSlideAudio();
+      if (clientMode === "player") clientMode = null;
+      document.getElementById("admin-modal").classList.add("hidden");
+      document.getElementById("winner-modal").classList.add("hidden");
+      renderUI();
     }
 
     function showBoardToast(msg, durationMs = 1800) {
@@ -2207,6 +2226,8 @@
 
     document.getElementById("btn-sound-toggle").addEventListener("click", toggleSound);
     document.getElementById("btn-sound-login").addEventListener("click", toggleSound);
+    document.getElementById("btn-reset-login").addEventListener("click", resetAllPlayersAndScores);
+    document.getElementById("btn-reset-app").addEventListener("click", resetAllPlayersAndScores);
     document.getElementById("volume-slider").addEventListener("input", e => {
       soundVolume = parseFloat(e.target.value);
       localStorage.setItem("sjoel_volume", String(soundVolume));
@@ -2263,19 +2284,7 @@
       document.getElementById("winner-modal").classList.add("hidden");
     });
 
-    document.getElementById("btn-admin-newgame").addEventListener("click", async () => {
-      if (!confirm("Alle spelers en scores volledig resetten?")) return;
-      await set(gameRef, createFreshSjoelGame([], 1));
-      localStorage.removeItem("sjoel_name");
-      myPlayerName = "";
-      myPlayerIndex = null;
-      shownWinnerGameId = null;
-      activeSim = null;
-      if (clientMode === "player") clientMode = null;
-      document.getElementById("admin-modal").classList.add("hidden");
-      document.getElementById("winner-modal").classList.add("hidden");
-      renderUI();
-    });
+    document.getElementById("btn-admin-newgame").addEventListener("click", resetAllPlayersAndScores);
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2350,6 +2359,14 @@
         const data = snap.val();
         if (!data) return;
         gameState = data;
+
+        if (data.gameId && data.gameId !== lastKnownGameId) {
+          lastKnownGameId = data.gameId;
+          activeSim = null;
+          stopSlideAudio();
+          confettiActive = false;
+          document.getElementById("winner-modal").classList.add("hidden");
+        }
 
         const players = Array.isArray(data.players) ? data.players : [];
         if (clientMode === "player" && myPlayerName) {
