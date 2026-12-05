@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sinterklaas Sjoelbaktoernooi</title>
+  <style>
+    :root {
+      --bg-dark: #1b0a08;
+      --bg-card: #2c120d;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --cream: #fdf6e3;
+      --text-main: #fff7ed;
+      --text-muted: #e5c3b5;
+      --accent-green: #22c55e;
+      --border: rgba(245, 158, 11, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #461a10 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1f0a00;
+      padding: 11px 16px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: white;
+      padding: 11px 16px;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: white;
+      padding: 11px 16px;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 12px;
+    }
+
+    #login-screen {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .login-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      text-align: left;
+    }
+    .login-box input, select.game-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      background: #160704;
+      color: white;
+      font-size: 0.96rem;
+      font-family: inherit;
+      margin: 5px 0 10px;
+    }
+    .login-box input:focus, select.game-select:focus { outline: none; border-color: var(--gold); }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      background: rgba(22, 7, 4, 0.94);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+    }
+    .sound-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+    .sound-box input[type="range"] {
+      width: 68px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 10px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    @media (min-width: 900px) {
+      .main-layout {
+        grid-template-columns: auto minmax(360px, 1fr);
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .board-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .canvas-shell {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #3b1910 0%, #190905 100%);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.65), 0 12px 30px rgba(0,0,0,0.5);
+    }
+    #sjoel-canvas {
+      display: block;
+      height: min(69dvh, 760px);
+      width: auto;
+      max-width: 100%;
+      aspect-ratio: 400 / 880;
+      border-radius: 10px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    #sjoel-canvas:active {
+      cursor: grabbing;
+    }
+    @media (min-width: 900px) {
+      .tv-mode #sjoel-canvas {
+        height: min(81vh, 840px);
+      }
+    }
+
+    .board-overlay-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(22, 7, 4, 0.92);
+      border: 2px solid var(--gold);
+      color: var(--gold-light);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.75);
+      max-width: 86%;
+      z-index: 10;
+    }
+
+    .turn-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(180, 83, 9, 0.25));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+    .turn-banner.my-turn {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(245, 158, 11, 0.22));
+      border-color: var(--accent-green);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
+    }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .gate-card {
+      background: linear-gradient(180deg, #4b2313, #2b1208);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
+    }
+    .gate-roman {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+    .gate-pts {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .gate-count {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 4px;
+    }
+
+    .score-summary-strip {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .score-big {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #86efac;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.9rem;
+    }
+    .lb-row.active {
+      border-color: var(--accent-green);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .lb-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid white;
+    }
+
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      font-size: 0.85rem;
+      border-left: 3px solid var(--gold);
+    }
+    .log-item.win { border-left-color: #22c55e; background: rgba(34, 197, 94, 0.16); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85rem;
+    }
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .hidden { display: none !important; }
+    .small-muted { font-size: 0.8rem; color: var(--text-muted); }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- LOGIN SCHERM -->
+  <div id="login-screen">
+    <div class="hero-badge">🪵 Oud-Hollands Sinterklaastoernooi</div>
+    <h1 id="login-title" style="margin: 6px 0; color: var(--gold-light); user-select: none;">🎯 Sjoelbaktoernooi</h1>
+    <p class="small-muted" style="font-size:0.95rem;">
+      Schuif 30 houten sjoelschijven in 3 onderbeurten door poortjes <strong>II, III, IV en I</strong>!
+      Elke complete set van 4 poortjes telt dubbel voor <strong>20 punten</strong>. Speel live samen op het Grote Scherm!
+    </p>
+
+    <div class="login-box">
+      <label for="player-name-input" style="font-weight:700;">Wat is jouw voornaam?</label>
+      <input id="player-name-input" type="text" placeholder="Bijv. Miriam, Joshua, Micha..." maxlength="18" />
+      <button id="btn-join-player" class="btn-gold" style="width:100%; font-size:1.05rem;">
+        📱 Meedoen als Speler
+      </button>
+      <p class="small-muted" style="margin:8px 0 0;">
+        Ververs je scherm? Vul precies dezelfde naam in om direct verder te gaan.
+      </p>
+    </div>
+
+    <div class="login-box" style="margin-top:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--gold-light);">📺 Groot Scherm (TV / Laptop)</strong>
+          <div class="small-muted">Toont de grote realistische sjoelbak, schuivende schijven &amp; live tussenstand.</div>
+        </div>
+        <button id="btn-join-tv" class="btn-ghost" style="border-color:var(--gold); color:var(--gold-light);">
+          Open Groot Scherm
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <button id="btn-sound-login" class="btn-ghost"></button>
+      <button id="btn-open-admin-login" class="btn-ghost hidden">⚙️ Spelleider Beheer</button>
+    </div>
+    <div id="login-status" class="small-muted" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- HOOFDSCHERM -->
+  <div id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong id="app-title" style="color:var(--gold-light); user-select: none;">🎯 Sjoelbaktoernooi</strong>
+        <span id="header-identity" class="role-pill"></span>
+      </div>
+      <div class="topbar-right">
+        <div class="sound-box" title="Zet geluid direct uit of zachter">
+          <button id="btn-sound-toggle" class="btn-ghost" style="padding:4px 8px; font-size:0.84rem; border:none; background:transparent;"></button>
+          <input id="volume-slider" type="range" min="0.05" max="1" step="0.05" value="0.35" title="Volume aanpassen" />
+        </div>
+        <button id="btn-open-admin" class="btn-ghost hidden" title="Beheer">⚙️</button>
+        <button id="btn-logout" class="btn-ghost">Uitloggen</button>
+      </div>
+    </header>
+
+    <div id="main-layout" class="main-layout">
+      <!-- LINKER / HOOFDKOLOM: SJOELBAK -->
+      <div class="panel board-stage">
+        <div id="turn-banner" class="turn-banner"></div>
+
+        <div class="canvas-shell">
+          <canvas id="sjoel-canvas"></canvas>
+          <div id="board-overlay-msg" class="board-overlay-toast hidden"></div>
+        </div>
+
+        <div id="shoot-hint-bar" class="small-muted" style="text-align:center;">
+          👆 Zet je schijf klaar onder de afzetbalk en veeg omhoog richting poortje <strong>II, III, IV of I</strong>!
+        </div>
+
+        <div id="turn-done-bar" class="hidden" style="width:100%; display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+
+      <!-- RECHTERKOLOM: SCOREBORD, KLASSEMENT & LOGS -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div id="lobby-control-panel" class="panel hidden"></div>
+
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="color:var(--gold-light);">🪵 Poortjes &amp; Score</strong>
+            <span id="subround-pill" class="small-muted"></span>
+          </div>
+          <div id="gate-summary-grid" class="gates-grid"></div>
+          <div id="score-summary-strip" class="score-summary-strip"></div>
+        </div>
+
+        <div class="panel">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="stand">🏆 Klassement</button>
+            <button class="tab-btn" data-tab="logs">📜 Verloop</button>
+            <button class="tab-btn" data-tab="rules">📖 Spelregels</button>
+          </div>
+
+          <div id="tab-stand">
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+          </div>
+
+          <div id="tab-logs" class="hidden">
+            <div id="log-list" class="log-list"></div>
+          </div>
+
+          <div id="tab-rules" class="hidden small-muted" style="line-height:1.5;">
+            <p style="margin-top:0;"><strong>Zo werkt Sjoelen:</strong></p>
+            <ul style="margin:6px 0; padding-left:18px;">
+              <li>De poorten van links naar rechts zijn <strong>II (2), III (3), IV (4) en I (1)</strong> punten waard.</li>
+              <li>Je begint met <strong>30 houten schijven</strong> en hebt <strong>3 onderbeurten</strong>.</li>
+              <li>Schijven die helemaal door een poort zijn blijven liggen. Alle andere schijven pak je terug voor de volgende onderbeurt!</li>
+              <li>Ligt een schijf nog vlak vóór een poortje? Dan kun je hem met de volgende schijf alsnog naar binnen tikken!</li>
+              <li><strong>Setjes tellen dubbel:</strong> 1 schijf in elk van de 4 poorten is een setje van <strong>20 punten</strong>. Maximaal haalbaar: <strong>148 punten</strong>!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPELLEIDER BEHEER MODAL -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; color:var(--gold-light);">⚙️ Toernooi Beheer</h3>
+        <button id="btn-close-admin" class="btn-ghost">Sluiten</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label class="small-muted" style="font-weight:700;">Aantal rondes per speler:</label>
+          <select id="admin-rounds-select" class="game-select">
+            <option value="1">1 Ronde (Snel toernooi — 1×30 schijven p.p.)</option>
+            <option value="2">2 Rondes (2×30 schijven p.p.)</option>
+            <option value="3">3 Rondes (Groot kampioenschap — 3×30 p.p.)</option>
+          </select>
+        </div>
+        <button id="btn-admin-start" class="btn-green">▶️ Toernooi Starten</button>
+        <button id="btn-admin-skip" class="btn-gold">⏭️ Huidige beurt afronden / doorgeven</button>
+        <button id="btn-admin-rematch" class="btn-ghost" style="border-color:var(--gold); color:var(--gold-light);">
+          🔄 Nieuw Potje (Zelfde spelers behouden)
+        </button>
+        <button id="btn-admin-newgame" class="btn-red">🗑️ Alles Resetten (Nieuwe spelerslijst)</button>
+
+        <div style="border-top:1px solid var(--border); padding-top:10px;">
+          <strong class="small-muted">Deelnemers beheren:</strong>
+          <div id="admin-players-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WINNAAR MODAL -->
+  <div id="winner-modal" class="modal-backdrop hidden" style="z-index:150;">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:3rem;">🏆🪵</div>
+      <h2 id="winner-modal-title" style="margin:4px 0 12px; color:#86efac;"></h2>
+      <div id="winner-podium" class="leaderboard-list" style="text-align:left; margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btn-rematch-winner" class="btn-gold" style="flex:1;">🔄 Nog een potje!</button>
+        <button id="btn-close-winner" class="btn-ghost">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHpzoRnkh6OPysUptwoxBDziwqgRUzzOk",
+      authDomain: "sinterklaasavond.firebaseapp.com",
+      databaseURL: "https://sinterklaasavond-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "sinterklaasavond",
+      storageBucket: "sinterklaasavond.firebasestorage.app",
+      messagingSenderId: "154605798802",
+      appId: "1:154605798802:web:a319ebd7e2f70e9587ed4b",
+      measurementId: "G-57K33ZLJB8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const db = getDatabase(app);
+    const gameRef = ref(db, "sjoelenGame");
+
+    const PLAYER_COLORS = [
+      "#ef4444", "#3b82f6", "#22c55e", "#eab308",
+      "#a855f7", "#f97316", "#ec4899", "#14b8a6",
+      "#6366f1", "#84cc16", "#f43f5e", "#0ea5e9"
+    ];
+
+    // SJOELBAK GEOMETRIE & FYSICA CONSTANTEN
+    const BOARD_W = 400;
+    const BOARD_H = 880;
+    const LANE_LEFT = 22;
+    const LANE_RIGHT = 378;
+    const WALL_TOP = 20;
+    const WALL_BOTTOM = 858;
+    const DISC_R = 22;
+    const POORT_Y_BACK = 188;
+    const POORT_Y_FRONT = 210;
+    const GATE_SCORE_BOTTOM_LIMIT = 207; // gehele schijf voorbij voorkant poortenbalk (210)
+    const AFZET_Y = 738;
+    const LAUNCH_Y = 796;
+    const FRICTION = 680;
+    const FIXED_DT = 1 / 120;
+    const MAX_SIM_STEPS = 960;
+
+    // Standaard Nederlandse sjoelbak poorten van links naar rechts: II (2), III (3), IV (4), I (1)
+    const GATES = [
+      { key: "g2", val: 2, roman: "II",  x1: 22,  x2: 93  },
+      { key: "g3", val: 3, roman: "III", x1: 117, x2: 188 },
+      { key: "g4", val: 4, roman: "IV",  x1: 212, x2: 283 },
+      { key: "g1", val: 1, roman: "I",   x1: 307, x2: 378 }
+    ];
+    const PILLARS = [
+      { cx: 105, yTop: 20, yFront: 198, r: 12 },
+      { cx: 200, yTop: 20, yFront: 198, r: 12 },
+      { cx: 295, yTop: 20, yFront: 198, r: 12 }
+    ];
+
+    // =========================================================
+    // REALISTISCH HOUT-GELUID SYSTEEM (WEB AUDIO API) + MUTE
+    // =========================================================
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let slideSource = null;
+    let slideGain = null;
+    let lastKnockTime = 0;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let clientMode = localStorage.getItem("sjoel_mode") || null;
+    if (urlParams.get("mode") === "tv") clientMode = "tv";
+
+    let myPlayerName = localStorage.getItem("sjoel_name") || "";
+    let myPlayerIndex = null;
+    let activeTab = "stand";
+
+    // Geluidsinstellingen: op telefoons standaard uit (geen echo in huiskamer), op Groot Scherm zacht aan (35%), overal met 1 tik uit te zetten
+    function getDefaultMute() {
+      const saved = localStorage.getItem("sjoel_muted");
+      if (saved !== null) return saved === "1";
+      return clientMode !== "tv";
+    }
+    let isMuted = getDefaultMute();
+    let soundVolume = parseFloat(localStorage.getItem("sjoel_volume") || "0.35");
+    if (isNaN(soundVolume)) soundVolume = 0.35;
+
+    function ensureAudioContext() {
+      if (isMuted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        const len = audioCtx.sampleRate * 1.5;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.06 * white) / 1.06;
+          data[i] = lastOut * 2.5;
+        }
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function updateSlideAudio(totalSpeed) {
+      if (isMuted || !audioCtx || totalSpeed < 25) {
+        if (slideGain && audioCtx) {
+          slideGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+        }
+        return;
+      }
+      if (!slideSource) {
+        slideSource = audioCtx.createBufferSource();
+        slideSource.buffer = noiseBuffer;
+        slideSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 360;
+        filter.Q.value = 1.1;
+
+        slideGain = audioCtx.createGain();
+        slideGain.gain.value = 0;
+
+        slideSource.connect(filter);
+        filter.connect(slideGain);
+        slideGain.connect(audioCtx.destination);
+        slideSource.start();
+      }
+      const target = Math.min(0.16, (totalSpeed / 2400) * 0.16) * soundVolume;
+      slideGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.025);
+    }
+
+    function stopSlideAudio() {
+      if (slideGain && audioCtx) {
+        slideGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+      }
+    }
+
+    function playWoodKnock(impactSpeed, pitchScale = 1) {
+      if (isMuted) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const nowMs = performance.now();
+      if (nowMs - lastKnockTime < 22) return;
+      lastKnockTime = nowMs;
+
+      const intensity = Math.min(1, Math.max(0.08, impactSpeed / 950));
+      const gainLevel = intensity * 0.36 * soundVolume;
+      const t = ctx.currentTime;
+      const jitter = 0.94 + Math.random() * 0.12;
+
+      // Houten klankkast
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(280 * pitchScale * jitter, t);
+      osc.frequency.exponentialRampToValueAtTime(105 * pitchScale * jitter, t + 0.055);
+      oscGain.gain.setValueAtTime(gainLevel, t);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.07);
+
+      // Korte tik van beukenhout
+      if (noiseBuffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1300 * pitchScale * jitter;
+        bp.Q.value = 2.4;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(gainLevel * 0.8, t);
+        nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+        src.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(ctx.destination);
+        src.start(t);
+        src.stop(t + 0.032);
+      }
+    }
+
+    function playGateEnterSound(points) {
+      if (isMuted) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const freqs = { 1: 392, 2: 440, 3: 523.25, 4: 659.25 };
+      const f = freqs[points] || 440;
+
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.14 * soundVolume, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.26);
+    }
+
+    function playSetCompleteSound() {
+      if (isMuted) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((f, idx) => {
+        const t = ctx.currentTime + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.12 * soundVolume, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+
+    function playSubRoundCollectSound() {
+      if (isMuted) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      playWoodKnock(240, 0.85);
+      setTimeout(() => playWoodKnock(200, 1.05), 85);
+    }
+
+    function updateSoundUI() {
+      const btnApp = document.getElementById("btn-sound-toggle");
+      const btnLogin = document.getElementById("btn-sound-login");
+      const slider = document.getElementById("volume-slider");
+      const text = isMuted ? "🔇 Geluid UIT" : "🔊 Geluid AAN";
+      if (btnApp) {
+        btnApp.textContent = text;
+        btnApp.style.color = isMuted ? "#fca5a5" : "#86efac";
+      }
+      if (btnLogin) {
+        btnLogin.textContent = text;
+        btnLogin.style.color = isMuted ? "#fca5a5" : "#86efac";
+      }
+      if (slider) {
+        slider.value = String(soundVolume);
+        slider.disabled = isMuted;
+      }
+      if (isMuted) stopSlideAudio();
+    }
+
+    function toggleSound() {
+      isMuted = !isMuted;
+      localStorage.setItem("sjoel_muted", isMuted ? "1" : "0");
+      if (!isMuted) ensureAudioContext();
+      updateSoundUI();
+    }
+
+    // =========================================================
+    // REALISTISCHE HOUT-TEXTUREN (OFFSCREEN CANVAS)
+    // =========================================================
+    let woodBgCanvas = null;
+    let woodOverlayCanvas = null;
+    let discSpriteCanvas = null;
+
+    function createWoodTextures() {
+      const dpr = 2;
+
+      // 1. Sjoelbak ondergrond (tafel, walnoten bak, beuken plank, vakken)
+      woodBgCanvas = document.createElement("canvas");
+      woodBgCanvas.width = BOARD_W * dpr;
+      woodBgCanvas.height = BOARD_H * dpr;
+      const bg = woodBgCanvas.getContext("2d");
+      bg.scale(dpr, dpr);
+
+      // Walnoten buitenranden
+      const frameGrad = bg.createLinearGradient(0, 0, BOARD_W, 0);
+      frameGrad.addColorStop(0, "#4e2514");
+      frameGrad.addColorStop(0.5, "#6b361e");
+      frameGrad.addColorStop(1, "#452010");
+      bg.fillStyle = frameGrad;
+      bg.fillRect(0, 0, BOARD_W, BOARD_H);
+
+      // Subtiele houtnerf op rand
+      bg.strokeStyle = "rgba(25, 10, 4, 0.25)";
+      bg.lineWidth = 1.2;
+      for (let x = 2; x < BOARD_W; x += 5) {
+        bg.beginPath();
+        bg.moveTo(x, 0);
+        bg.bezierCurveTo(x + Math.sin(x) * 3, BOARD_H * 0.3, x - Math.cos(x) * 3, BOARD_H * 0.7, x, BOARD_H);
+        bg.stroke();
+      }
+
+      // Beukenhouten speelbaan
+      const laneGrad = bg.createLinearGradient(LANE_LEFT, 0, LANE_RIGHT, 0);
+      laneGrad.addColorStop(0, "#cfa265");
+      laneGrad.addColorStop(0.12, "#e4bf87");
+      laneGrad.addColorStop(0.5, "#efd09e");
+      laneGrad.addColorStop(0.88, "#e3bc82");
+      laneGrad.addColorStop(1, "#c8995c");
+      bg.fillStyle = laneGrad;
+      bg.fillRect(LANE_LEFT, WALL_TOP, LANE_RIGHT - LANE_LEFT, WALL_BOTTOM - WALL_TOP);
+
+      // Realistische lengte-houtnerf op de beukenhouten sjoelbaan
+      for (let i = 0; i < 68; i++) {
+        const gx = LANE_LEFT + (i / 68) * (LANE_RIGHT - LANE_LEFT);
+        bg.strokeStyle = i % 3 === 0 ? "rgba(145, 92, 38, 0.10)" : "rgba(255, 240, 210, 0.14)";
+        bg.lineWidth = 0.8 + (i % 3) * 0.5;
+        bg.beginPath();
+        bg.moveTo(gx, WALL_TOP);
+        const wave = Math.sin(i * 1.7) * 5;
+        bg.bezierCurveTo(gx + wave, BOARD_H * 0.35, gx - wave, BOARD_H * 0.7, gx + wave * 0.5, WALL_BOTTOM);
+        bg.stroke();
+      }
+
+      // Iets diepere houttint binnen de 4 poortvakken
+      GATES.forEach(g => {
+        const vGrad = bg.createLinearGradient(0, WALL_TOP, 0, POORT_Y_BACK);
+        vGrad.addColorStop(0, "rgba(42, 18, 8, 0.36)");
+        vGrad.addColorStop(0.3, "rgba(70, 34, 15, 0.16)");
+        vGrad.addColorStop(1, "rgba(0, 0, 0, 0.08)");
+        bg.fillStyle = vGrad;
+        bg.fillRect(g.x1, WALL_TOP, g.x2 - g.x1, POORT_Y_BACK - WALL_TOP);
+      });
+
+      // Zachte schaduw langs binnenranden
+      const leftShadow = bg.createLinearGradient(LANE_LEFT, 0, LANE_LEFT + 12, 0);
+      leftShadow.addColorStop(0, "rgba(0,0,0,0.42)");
+      leftShadow.addColorStop(1, "rgba(0,0,0,0)");
+      bg.fillStyle = leftShadow;
+      bg.fillRect(LANE_LEFT, WALL_TOP, 12, WALL_BOTTOM - WALL_TOP);
+
+      const rightShadow = bg.createLinearGradient(LANE_RIGHT, 0, LANE_RIGHT - 12, 0);
+      rightShadow.addColorStop(0, "rgba(0,0,0,0.42)");
+      rightShadow.addColorStop(1, "rgba(0,0,0,0)");
+      bg.fillStyle = rightShadow;
+      bg.fillRect(LANE_RIGHT - 12, WALL_TOP, 12, WALL_BOTTOM - WALL_TOP);
+
+      const topShadow = bg.createLinearGradient(0, WALL_TOP, 0, WALL_TOP + 14);
+      topShadow.addColorStop(0, "rgba(0,0,0,0.5)");
+      topShadow.addColorStop(1, "rgba(0,0,0,0)");
+      bg.fillStyle = topShadow;
+      bg.fillRect(LANE_LEFT, WALL_TOP, LANE_RIGHT - LANE_LEFT, 14);
+
+      // Tussenwandjes met afgeronde houten neusjes
+      PILLARS.forEach(p => {
+        const pGrad = bg.createLinearGradient(p.cx - p.r, 0, p.cx + p.r, 0);
+        pGrad.addColorStop(0, "#462111");
+        pGrad.addColorStop(0.45, "#7d4024");
+        pGrad.addColorStop(1, "#3c1b0c");
+        bg.fillStyle = pGrad;
+        bg.beginPath();
+        bg.moveTo(p.cx - p.r, p.yTop);
+        bg.lineTo(p.cx + p.r, p.yTop);
+        bg.lineTo(p.cx + p.r, p.yFront);
+        bg.arc(p.cx, p.yFront, p.r, 0, Math.PI, false);
+        bg.closePath();
+        bg.fill();
+      });
+
+      // Subtiele werplijn-inleg onder de afzetbalk + polijstspoor
+      bg.strokeStyle = "rgba(85, 42, 16, 0.35)";
+      bg.lineWidth = 2;
+      bg.beginPath();
+      bg.moveTo(LANE_LEFT, AFZET_Y + 4);
+      bg.lineTo(LANE_RIGHT, AFZET_Y + 4);
+      bg.stroke();
+
+      // Messing spijkertjes op zijwanden
+      for (let y = 60; y < WALL_BOTTOM; y += 110) {
+        [11, BOARD_W - 11].forEach(nx => {
+          const nailGrad = bg.createRadialGradient(nx - 1, y - 1, 0.5, nx, y, 3.2);
+          nailGrad.addColorStop(0, "#fef08a");
+          nailGrad.addColorStop(0.6, "#d97706");
+          nailGrad.addColorStop(1, "#78350f");
+          bg.fillStyle = nailGrad;
+          bg.beginPath();
+          bg.arc(nx, y, 3.2, 0, Math.PI * 2);
+          bg.fill();
+        });
+      }
+
+      // Lichtglans op middenbaan
+      const sheen = bg.createRadialGradient(BOARD_W / 2, BOARD_H * 0.45, 20, BOARD_W / 2, BOARD_H * 0.45, 280);
+      sheen.addColorStop(0, "rgba(255, 250, 235, 0.14)");
+      sheen.addColorStop(1, "rgba(255, 250, 235, 0)");
+      bg.fillStyle = sheen;
+      bg.fillRect(LANE_LEFT, WALL_TOP, LANE_RIGHT - LANE_LEFT, WALL_BOTTOM - WALL_TOP);
+
+      // 2. Bovenliggende houten elementen (Poortenbalk & Afzetbalk, zodat schijven eronder glijden!)
+      woodOverlayCanvas = document.createElement("canvas");
+      woodOverlayCanvas.width = BOARD_W * dpr;
+      woodOverlayCanvas.height = BOARD_H * dpr;
+      const ov = woodOverlayCanvas.getContext("2d");
+      ov.scale(dpr, dpr);
+
+      // Poortenbalk (y = 186 .. 208) met boogjes en Romeinse cijfers II III IV I
+      ov.save();
+      ov.shadowColor = "rgba(0,0,0,0.55)";
+      ov.shadowBlur = 7;
+      ov.shadowOffsetY = 4;
+
+      const balkGrad = ov.createLinearGradient(0, 184, 0, 210);
+      balkGrad.addColorStop(0, "#7f4325");
+      balkGrad.addColorStop(0.45, "#9c5733");
+      balkGrad.addColorStop(1, "#4e2513");
+      ov.fillStyle = balkGrad;
+
+      ov.beginPath();
+      ov.moveTo(16, 184);
+      ov.lineTo(BOARD_W - 16, 184);
+      ov.lineTo(BOARD_W - 16, 206);
+      // Poortboogjes van rechts naar links
+      for (let i = GATES.length - 1; i >= 0; i--) {
+        const g = GATES[i];
+        const mid = (g.x1 + g.x2) / 2;
+        ov.lineTo(g.x2, 206);
+        ov.quadraticCurveTo(mid, 198, g.x1, 206);
+      }
+      ov.lineTo(16, 206);
+      ov.closePath();
+      ov.fill();
+      ov.restore();
+
+      // Gegraveerde gouden Romeinse cijfers II, III, IV, I
+      ov.textAlign = "center";
+      ov.textBaseline = "middle";
+      GATES.forEach(g => {
+        const mid = (g.x1 + g.x2) / 2;
+        ov.fillStyle = "rgba(0,0,0,0.55)";
+        ov.font = "900 14px Georgia, serif";
+        ov.fillText(g.roman, mid + 0.8, 193.8);
+        ov.fillStyle = "#fde68a";
+        ov.fillText(g.roman, mid, 193);
+      });
+
+      // Messing schroefjes op poortenbalk-uiteinden
+      [20, BOARD_W - 20].forEach(nx => {
+        ov.fillStyle = "#f59e0b";
+        ov.beginPath();
+        ov.arc(nx, 195, 2.8, 0, Math.PI * 2);
+        ov.fill();
+      });
+
+      // Afzetbalk (y = 730 .. 742)
+      ov.save();
+      ov.shadowColor = "rgba(0,0,0,0.48)";
+      ov.shadowBlur = 6;
+      ov.shadowOffsetY = 4;
+      const afzetGrad = ov.createLinearGradient(0, 730, 0, 742);
+      afzetGrad.addColorStop(0, "#8c4a29");
+      afzetGrad.addColorStop(0.5, "#6b361c");
+      afzetGrad.addColorStop(1, "#3f1c0b");
+      ov.fillStyle = afzetGrad;
+      ov.fillRect(14, 730, BOARD_W - 28, 12);
+      ov.restore();
+
+      ov.strokeStyle = "rgba(255, 230, 180, 0.25)";
+      ov.lineWidth = 1;
+      ov.beginPath();
+      ov.moveTo(16, 731);
+      ov.lineTo(BOARD_W - 16, 731);
+      ov.stroke();
+
+      // 3. Holgedraaide houten Sjoelschijf Sprite
+      const sSize = 60 * dpr;
+      discSpriteCanvas = document.createElement("canvas");
+      discSpriteCanvas.width = sSize;
+      discSpriteCanvas.height = sSize;
+      const ds = discSpriteCanvas.getContext("2d");
+      ds.scale(dpr, dpr);
+      const c = 30;
+      const r = DISC_R;
+
+      // Buitenste rand van de schijf
+      const outerGrad = ds.createLinearGradient(c - r, c - r, c + r, c + r);
+      outerGrad.addColorStop(0, "#f5d7a8");
+      outerGrad.addColorStop(0.55, "#d49c59");
+      outerGrad.addColorStop(1, "#8d5722");
+      ds.fillStyle = outerGrad;
+      ds.beginPath();
+      ds.arc(c, c, r, 0, Math.PI * 2);
+      ds.fill();
+
+      // Dunne donkere buitenrand
+      ds.strokeStyle = "rgba(70, 35, 10, 0.7)";
+      ds.lineWidth = 1.1;
+      ds.stroke();
+
+      // Holgedraaide binnenkom (concave shaded)
+      const innerR = r * 0.72;
+      const dishGrad = ds.createLinearGradient(c - innerR, c - innerR, c + innerR, c + innerR);
+      dishGrad.addColorStop(0, "#9c642a");
+      dishGrad.addColorStop(0.5, "#d8a566");
+      dishGrad.addColorStop(1, "#f2d39e");
+      ds.fillStyle = dishGrad;
+      ds.beginPath();
+      ds.arc(c, c, innerR, 0, Math.PI * 2);
+      ds.fill();
+
+      // Fijne houtnerven binnen de schijf
+      ds.save();
+      ds.beginPath();
+      ds.arc(c, c, r - 1, 0, Math.PI * 2);
+      ds.clip();
+      ds.strokeStyle = "rgba(110, 62, 20, 0.16)";
+      ds.lineWidth = 0.9;
+      for (let yy = c - r; yy <= c + r; yy += 4) {
+        ds.beginPath();
+        ds.moveTo(c - r, yy);
+        ds.quadraticCurveTo(c, yy + Math.sin(yy) * 2.5, c + r, yy - 1);
+        ds.stroke();
+      }
+      ds.restore();
+
+      // Draaibank-ringetje
+      ds.strokeStyle = "rgba(255, 240, 210, 0.35)";
+      ds.lineWidth = 0.9;
+      ds.beginPath();
+      ds.arc(c, c, innerR, 0, Math.PI * 2);
+      ds.stroke();
+    }
+
+    function drawSingleDisc(ctx, x, y, highlight = false) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y + 3.5, DISC_R * 0.98, DISC_R * 0.94, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (highlight) {
+        ctx.shadowColor = "rgba(253, 230, 138, 0.85)";
+        ctx.shadowBlur = 12;
+      }
+      ctx.drawImage(discSpriteCanvas, x - 30, y - 30, 60, 60);
+      ctx.restore();
+    }
+
+    function drawGateStacks(ctx, gateCounts) {
+      GATES.forEach(g => {
+        const count = gateCounts[g.key] || 0;
+        const cx = (g.x1 + g.x2) / 2;
+        const rowYs = [48, 96, 144];
+        for (let i = 0; i < count; i++) {
+          const row = i % 3;
+          const stackLevel = Math.floor(i / 3);
+          const dx = cx + ((i % 2 === 0 ? -1 : 1) * (stackLevel > 0 ? 1.5 : 0.5));
+          const dy = rowYs[row] - stackLevel * 4.5;
+          drawSingleDisc(ctx, dx, Math.max(WALL_TOP + DISC_R + 2, dy), false);
+        }
+        if (count > 0) {
+          ctx.save();
+          ctx.fillStyle = "rgba(20, 7, 3, 0.82)";
+          ctx.strokeStyle = "rgba(253, 230, 138, 0.7)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cx - 14, 160, 28, 18, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#fde68a";
+          ctx.font = "800 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${count}×`, cx, 169);
+          ctx.restore();
+        }
+      });
+    }
+
+    // =========================================================
+    // DETERMINISTISCHE 2D SJOELBAK FYSICA ENGINE
+    // =========================================================
+    function stepPhysicsBody(discs, playAudio) {
+      let totalSpeed = 0;
+
+      for (let i = 0; i < discs.length; i++) {
+        const d = discs[i];
+        d.x += d.vx * FIXED_DT;
+        d.y += d.vy * FIXED_DT;
+
+        const spd = Math.hypot(d.vx, d.vy);
+        if (spd > 0) {
+          const nextSpd = Math.max(0, spd - FRICTION * FIXED_DT);
+          if (nextSpd < 4) {
+            d.vx = 0;
+            d.vy = 0;
+          } else {
+            const ratio = nextSpd / spd;
+            d.vx *= ratio;
+            d.vy *= ratio;
+            totalSpeed += nextSpd;
+          }
+        }
+      }
+
+      // Wandbotsingen
+      for (let i = 0; i < discs.length; i++) {
+        const d = discs[i];
+        if (d.x < LANE_LEFT + DISC_R) {
+          d.x = LANE_LEFT + DISC_R;
+          if (d.vx < 0) {
+            if (playAudio) playWoodKnock(Math.abs(d.vx), 1.15);
+            d.vx = -d.vx * 0.74;
+          }
+        } else if (d.x > LANE_RIGHT - DISC_R) {
+          d.x = LANE_RIGHT - DISC_R;
+          if (d.vx > 0) {
+            if (playAudio) playWoodKnock(Math.abs(d.vx), 1.15);
+            d.vx = -d.vx * 0.74;
+          }
+        }
+
+        if (d.y < WALL_TOP + DISC_R) {
+          d.y = WALL_TOP + DISC_R;
+          if (d.vy < 0) {
+            if (playAudio) playWoodKnock(Math.abs(d.vy), 0.85);
+            d.vy = -d.vy * 0.42;
+          }
+        } else if (d.y > WALL_BOTTOM - DISC_R) {
+          d.y = WALL_BOTTOM - DISC_R;
+          if (d.vy > 0) {
+            if (playAudio) playWoodKnock(Math.abs(d.vy), 0.9);
+            d.vy = -d.vy * 0.55;
+          }
+        }
+
+        // Poort-tussenpaaltjes (capsule: lijnstuk (cx, yTop) -> (cx, yFront) met straal r)
+        for (let pIdx = 0; pIdx < PILLARS.length; pIdx++) {
+          const p = PILLARS[pIdx];
+          const closestY = Math.max(p.yTop, Math.min(p.yFront, d.y));
+          const dx = d.x - p.cx;
+          const dy = d.y - closestY;
+          const distSq = dx * dx + dy * dy;
+          const minDist = DISC_R + p.r;
+          if (distSq < minDist * minDist && distSq > 0.00001) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            d.x += nx * (minDist - dist);
+            d.y += ny * (minDist - dist);
+            const vn = d.vx * nx + d.vy * ny;
+            if (vn < 0) {
+              if (playAudio) playWoodKnock(Math.abs(vn), 1.25);
+              d.vx -= (1 + 0.72) * vn * nx;
+              d.vy -= (1 + 0.72) * vn * ny;
+            }
+          }
+        }
+      }
+
+      // Schijf-op-schijf botsingen
+      for (let i = 0; i < discs.length; i++) {
+        for (let j = i + 1; j < discs.length; j++) {
+          const a = discs[i];
+          const b = discs[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const distSq = dx * dx + dy * dy;
+          const minDist = DISC_R * 2;
+          if (distSq < minDist * minDist && distSq > 0.00001) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              if (playAudio) playWoodKnock(Math.abs(velAlongNormal), 1.0);
+              const impulse = -(1 + 0.84) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
+          }
+        }
+      }
+
+      // Controleer nieuw binnengelopen poortjes voor audio
+      if (playAudio) {
+        discs.forEach(d => {
+          if (!d.enteredGate && d.y + DISC_R <= GATE_SCORE_BOTTOM_LIMIT) {
+            const g = GATES.find(gt => d.x >= gt.x1 - 2 && d.x <= gt.x2 + 2);
+            if (g) {
+              d.enteredGate = g.val;
+              playGateEnterSound(g.val);
+            }
+          }
+        });
+      }
+
+      return totalSpeed;
+    }
+
+    function simulateShot(baseLaneDiscs, baseGateCounts, startX, startY, vx, vy) {
+      const discs = (Array.isArray(baseLaneDiscs) ? baseLaneDiscs : []).map(d => ({
+        x: d.x, y: d.y, vx: 0, vy: 0
+      }));
+      discs.push({ x: startX, y: startY, vx, vy });
+
+      for (let s = 0; s < MAX_SIM_STEPS; s++) {
+        const totalSpeed = stepPhysicsBody(discs, false);
+        if (totalSpeed === 0) break;
+      }
+
+      const resultGateCounts = {
+        g2: baseGateCounts?.g2 || 0,
+        g3: baseGateCounts?.g3 || 0,
+        g4: baseGateCounts?.g4 || 0,
+        g1: baseGateCounts?.g1 || 0
+      };
+      const resultLaneDiscs = [];
+      let bouncedCount = 0;
+      const scoredGates = [];
+
+      discs.forEach(d => {
+        if (d.y + DISC_R <= GATE_SCORE_BOTTOM_LIMIT) {
+          const g = GATES.find(gt => d.x >= gt.x1 - 3 && d.x <= gt.x2 + 3);
+          if (g) {
+            resultGateCounts[g.key] += 1;
+            scoredGates.push(g.val);
+            return;
+          }
+        }
+        if (d.y > AFZET_Y - DISC_R) {
+          bouncedCount += 1;
+        } else {
+          resultLaneDiscs.push({
+            x: Math.round(d.x * 100) / 100,
+            y: Math.round(d.y * 100) / 100
+          });
+        }
+      });
+
+      return { resultLaneDiscs, resultGateCounts, scoredGates, bouncedCount };
+    }
+
+    function calcSjoelScore(gc) {
+      const c2 = gc?.g2 || 0;
+      const c3 = gc?.g3 || 0;
+      const c4 = gc?.g4 || 0;
+      const c1 = gc?.g1 || 0;
+      const sets = Math.min(c2, c3, c4, c1);
+      const rem2 = c2 - sets;
+      const rem3 = c3 - sets;
+      const rem4 = c4 - sets;
+      const rem1 = c1 - sets;
+      const loosePts = rem2 * 2 + rem3 * 3 + rem4 * 4 + rem1 * 1;
+      const total = sets * 20 + loosePts;
+      return { c2, c3, c4, c1, sets, loosePts, total };
+    }
+
+    // =========================================================
+    // SPELSTATUS & FIREBASE LOGICA
+    // =========================================================
+    let gameState = null;
+    let activeSim = null;
+    let lastAnimatedShotId = null;
+    let overlayTimer = null;
+    let confettiActive = false;
+    let shownWinnerGameId = null;
+
+    // Richten & Slepen state
+    let aimX = BOARD_W / 2;
+    let isDragging = false;
+    let dragStart = null;
+    let dragCurrent = null;
+    let dragSamples = [];
+
+    const isAdminMode = urlParams.get("beheer") === "1" || urlParams.get("admin") === "1";
+    if (isAdminMode) {
+      document.getElementById("btn-open-admin").classList.remove("hidden");
+      document.getElementById("btn-open-admin-login").classList.remove("hidden");
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer = null;
+    function handleSecretTitleTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1200);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        document.getElementById("admin-modal").classList.remove("hidden");
+      }
+    }
+    document.getElementById("login-title").addEventListener("click", handleSecretTitleTap);
+    document.getElementById("app-title").addEventListener("click", handleSecretTitleTap);
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function addLog(data, text, type = "info") {
+      const logs = Array.isArray(data.logs) ? [...data.logs] : [];
+      logs.unshift({ id: Date.now() + Math.random(), text, type });
+      data.logs = logs.slice(0, 40);
+    }
+
+    function createFreshTurnState() {
+      return {
+        subRound: 1,
+        discsInHand: 30,
+        gateCounts: { g2: 0, g3: 0, g4: 0, g1: 0 },
+        laneDiscs: [],
+        bouncedBack: 0,
+        turnComplete: false
+      };
+    }
+
+    function createFreshSjoelGame(keepPlayers = null, totalRounds = 1) {
+      const players = Array.isArray(keepPlayers)
+        ? keepPlayers.map((p, idx) => ({
+            id: p.id || ("p_" + idx),
+            name: p.name,
+            color: p.color || PLAYER_COLORS[idx % PLAYER_COLORS.length],
+            roundScores: [],
+            totalScore: 0
+          }))
+        : [];
+
+      return {
+        gameId: "sjoel_" + Date.now(),
+        status: "LOBBY",
+        totalRounds,
+        currentRound: 1,
+        players,
+        turnIndex: 0,
+        turnState: createFreshTurnState(),
+        lastShot: null,
+        logs: [{
+          id: 1,
+          type: "info",
+          text: players.length
+            ? "Nieuw Sjoelbaktoernooi klaargezet met dezelfde spelers!"
+            : "Welkom bij het Sinterklaas Sjoelbaktoernooi! Deelnemers kunnen nu inloggen."
+        }]
+      };
+    }
+
+    function showBoardToast(msg, durationMs = 1800) {
+      const el = document.getElementById("board-overlay-msg");
+      if (!el) return;
+      el.innerHTML = msg;
+      el.classList.remove("hidden");
+      clearTimeout(overlayTimer);
+      overlayTimer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, durationMs);
+    }
+
+    function canMyPlayerShoot() {
+      return (
+        clientMode === "player" &&
+        gameState &&
+        gameState.status === "PLAYING" &&
+        myPlayerIndex !== null &&
+        gameState.turnIndex === myPlayerIndex &&
+        !gameState.turnState?.turnComplete &&
+        (gameState.turnState?.discsInHand || 0) > 0 &&
+        !activeSim
+      );
+    }
+
+    function getCanvasLogicalPos(e) {
+      const canvas = document.getElementById("sjoel-canvas");
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * BOARD_W,
+        y: ((e.clientY - rect.top) / rect.height) * BOARD_H
+      };
+    }
+
+    function computePendingShot() {
+      if (!isDragging || !dragStart || !dragCurrent) return null;
+      const dxRaw = dragCurrent.x - dragStart.x;
+      const dyRaw = dragCurrent.y - dragStart.y;
+      if (dyRaw >= -16) return null;
+
+      // Maximale schuine hoek (~33 graden)
+      const maxDx = Math.abs(dyRaw) * 0.65;
+      const dx = Math.max(-maxDx, Math.min(maxDx, dxRaw));
+      const dy = dyRaw;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 16) return null;
+
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      // Snelheid uit sleeplengte én vliegsnelheid (zodat zowel rustig mikken als vlot vegen werkt)
+      const distNorm = Math.min(1, Math.max(0, (dist - 18) / 180));
+      const speedFromDist = 520 + distNorm * 860;
+
+      let speedFromFlick = 0;
+      if (dragSamples.length >= 2) {
+        const first = dragSamples[0];
+        const last = dragSamples[dragSamples.length - 1];
+        const dt = (last.t - first.t) / 1000;
+        if (dt > 0.008 && last.y < first.y) {
+          const flickVel = Math.hypot(last.x - first.x, last.y - first.y) / dt;
+          speedFromFlick = Math.min(1380, flickVel * 0.68);
+        }
+      }
+
+      const speed = Math.min(1420, Math.max(520, Math.max(speedFromDist, speedFromFlick)));
+      return {
+        startX: aimX,
+        startY: LAUNCH_Y,
+        vx: ux * speed,
+        vy: uy * speed,
+        speed,
+        pct: Math.round(((speed - 520) / (1420 - 520)) * 100)
+      };
+    }
+
+    async function launchShot(pending) {
+      if (!canMyPlayerShoot() || !pending) return;
+
+      const ts = gameState.turnState || createFreshTurnState();
+      const baseLaneDiscs = Array.isArray(ts.laneDiscs) ? ts.laneDiscs : [];
+      const baseGateCounts = {
+        g2: ts.gateCounts?.g2 || 0,
+        g3: ts.gateCounts?.g3 || 0,
+        g4: ts.gateCounts?.g4 || 0,
+        g1: ts.gateCounts?.g1 || 0
+      };
+
+      const simResult = simulateShot(
+        baseLaneDiscs,
+        baseGateCounts,
+        pending.startX,
+        pending.startY,
+        pending.vx,
+        pending.vy
+      );
+
+      const shotId = "shot_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      const shotPayload = {
+        shotId,
+        playerIndex: myPlayerIndex,
+        subRound: ts.subRound || 1,
+        startX: Math.round(pending.startX * 100) / 100,
+        startY: Math.round(pending.startY * 100) / 100,
+        vx: Math.round(pending.vx * 100) / 100,
+        vy: Math.round(pending.vy * 100) / 100,
+        baseLaneDiscs,
+        baseGateCounts,
+        resultLaneDiscs: simResult.resultLaneDiscs,
+        resultGateCounts: simResult.resultGateCounts,
+        scoredGates: simResult.scoredGates,
+        bouncedCount: simResult.bouncedCount
+      };
+
+      // Direct lokale animatie starten voor vloeiende feedback
+      startShotAnimation(shotPayload);
+
+      await runTransaction(gameRef, cur => {
+        if (!cur || cur.status !== "PLAYING" || cur.turnIndex !== myPlayerIndex) return cur;
+        const cts = cur.turnState || createFreshTurnState();
+        if (cts.turnComplete || cts.discsInHand <= 0) return cur;
+
+        cts.discsInHand -= 1;
+        cts.gateCounts = simResult.resultGateCounts;
+        cts.laneDiscs = simResult.resultLaneDiscs;
+        cts.bouncedBack = (cts.bouncedBack || 0) + simResult.bouncedCount;
+        cur.lastShot = shotPayload;
+
+        if (cts.discsInHand === 0) {
+          const outsideCount = simResult.resultLaneDiscs.length + (cts.bouncedBack || 0);
+          if (outsideCount === 0 || (cts.subRound || 1) >= 3) {
+            cts.turnComplete = true;
+            const sc = calcSjoelScore(simResult.resultGateCounts);
+            const player = cur.players[myPlayerIndex];
+            const scores = Array.isArray(player.roundScores) ? [...player.roundScores] : [];
+            scores.push(sc.total);
+            player.roundScores = scores;
+            player.totalScore = scores.reduce((a, b) => a + b, 0);
+            addLog(
+              cur,
+              `🪵 ${player.name} rondt ronde ${cur.currentRound} af met ${sc.total} punten (${sc.sets}×20 + ${sc.loosePts} los)!`,
+              sc.total >= 100 ? "win" : "info"
+            );
+          } else {
+            cts.subRound = (cts.subRound || 1) + 1;
+            cts.discsInHand = outsideCount;
+            cts.laneDiscs = [];
+            cts.bouncedBack = 0;
+            addLog(cur, `🔄 ${cur.players[myPlayerIndex].name} pakt ${outsideCount} schijven terug voor onderbeurt ${cts.subRound}/3.`, "info");
+          }
+        }
+
+        cur.turnState = cts;
+        return cur;
+      });
+    }
+
+    function startShotAnimation(shot) {
+      if (!shot || shot.shotId === lastAnimatedShotId) return;
+      lastAnimatedShotId = shot.shotId;
+
+      const discs = (Array.isArray(shot.baseLaneDiscs) ? shot.baseLaneDiscs : []).map(d => ({
+        x: d.x, y: d.y, vx: 0, vy: 0, enteredGate: null
+      }));
+      discs.push({
+        x: shot.startX,
+        y: shot.startY,
+        vx: shot.vx,
+        vy: shot.vy,
+        enteredGate: null
+      });
+
+      activeSim = {
+        shot,
+        discs,
+        gateCounts: {
+          g2: shot.baseGateCounts?.g2 || 0,
+          g3: shot.baseGateCounts?.g3 || 0,
+          g4: shot.baseGateCounts?.g4 || 0,
+          g1: shot.baseGateCounts?.g1 || 0
+        },
+        steps: 0,
+        lastTime: performance.now(),
+        accumulator: 0
+      };
+    }
+
+    // =========================================================
+    // 60FPS CANVAS RENDER & ANIMATIE LOOP
+    // =========================================================
+    let lastFrameTime = performance.now();
+
+    function renderLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (activeSim) {
+        activeSim.accumulator += dt;
+        let finished = false;
+
+        while (activeSim.accumulator >= FIXED_DT) {
+          activeSim.accumulator -= FIXED_DT;
+          const totalSpeed = stepPhysicsBody(activeSim.discs, true);
+          activeSim.steps++;
+          updateSlideAudio(totalSpeed);
+
+          if (totalSpeed === 0 || activeSim.steps >= MAX_SIM_STEPS) {
+            finished = true;
+            break;
+          }
+        }
+
+        if (finished) {
+          stopSlideAudio();
+          const completedShot = activeSim.shot;
+          const setsBefore = calcSjoelScore(completedShot.baseGateCounts).sets;
+          const setsAfter = calcSjoelScore(completedShot.resultGateCounts).sets;
+          activeSim = null;
+
+          if (setsAfter > setsBefore) {
+            playSetCompleteSound();
+            showBoardToast(`✨ Setje compleet! (+20 pnt totaal ${setsAfter}×)`, 1500);
+          } else if (completedShot.bouncedCount > 0) {
+            showBoardToast(`↩️ Teruggeketst over de afzetbalk`, 1300);
+          }
+
+          if (gameState?.turnState && gameState.turnState.subRound > completedShot.subRound && !gameState.turnState.turnComplete) {
+            playSubRoundCollectSound();
+            showBoardToast(`🔄 Onderbeurt ${gameState.turnState.subRound} van 3<br><span style="font-size:0.85rem;font-weight:600;">${gameState.turnState.discsInHand} schijven teruggepakt!</span>`, 2000);
+          }
+
+          renderUI();
+        }
+      }
+
+      drawSjoelbakFrame();
+      requestAnimationFrame(renderLoop);
+    }
+
+    function drawSjoelbakFrame() {
+      const canvas = document.getElementById("sjoel-canvas");
+      if (!canvas || !woodBgCanvas) return;
+
+      const dpr = 2;
+      if (canvas.width !== BOARD_W * dpr || canvas.height !== BOARD_H * dpr) {
+        canvas.width = BOARD_W * dpr;
+        canvas.height = BOARD_H * dpr;
+      }
+
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Houten ondergrond
+      ctx.drawImage(woodBgCanvas, 0, 0, BOARD_W, BOARD_H);
+
+      // 2. Gestapelde schijven in de 4 poortjes + schijven op de baan
+      const gateCounts = activeSim
+        ? activeSim.gateCounts
+        : (gameState?.turnState?.gateCounts || { g2: 0, g3: 0, g4: 0, g1: 0 });
+      drawGateStacks(ctx, gateCounts);
+
+      const laneDiscs = activeSim
+        ? activeSim.discs
+        : (Array.isArray(gameState?.turnState?.laneDiscs) ? gameState.turnState.laneDiscs : []);
+      laneDiscs.forEach(d => drawSingleDisc(ctx, d.x, d.y, false));
+
+      // 3. Schijf klaar in de werpzone (als speler mag schuiven)
+      if (canMyPlayerShoot()) {
+        const pending = computePendingShot();
+
+        if (pending) {
+          // Zachte richtlijn + krachtring
+          ctx.save();
+          const len = 180 + pending.pct * 1.4;
+          const ex = aimX + (pending.vx / pending.speed) * len;
+          const ey = LAUNCH_Y + (pending.vy / pending.speed) * len;
+
+          const aimGrad = ctx.createLinearGradient(aimX, LAUNCH_Y, ex, ey);
+          const color = pending.pct >= 45 && pending.pct <= 82
+            ? "rgba(74, 222, 128, 0.85)"
+            : (pending.pct > 82 ? "rgba(251, 146, 60, 0.85)" : "rgba(253, 230, 138, 0.85)");
+          aimGrad.addColorStop(0, color);
+          aimGrad.addColorStop(1, "rgba(255,255,255,0)");
+
+          ctx.strokeStyle = aimGrad;
+          ctx.lineWidth = 4;
+          ctx.setLineDash([8, 7]);
+          ctx.beginPath();
+          ctx.moveTo(aimX, LAUNCH_Y);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Krachtbadge bij schijf
+          ctx.fillStyle = "rgba(20, 7, 3, 0.85)";
+          ctx.beginPath();
+          ctx.roundRect(aimX - 32, LAUNCH_Y + 28, 64, 22, 8);
+          ctx.fill();
+          ctx.fillStyle = color;
+          ctx.font = "800 12px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`⚡ ${pending.pct}%`, aimX, LAUNCH_Y + 39);
+          ctx.restore();
+        }
+
+        drawSingleDisc(ctx, aimX, LAUNCH_Y, true);
+      } else if (gameState?.status === "PLAYING" && !activeSim && !gameState?.turnState?.turnComplete && (gameState?.turnState?.discsInHand || 0) > 0) {
+        // Op Groot Scherm / kijkers: toon de klaargelegde schijf
+        drawSingleDisc(ctx, BOARD_W / 2, LAUNCH_Y, false);
+      }
+
+      // 4. Bovenliggende houten poortenbalk & afzetbalk (schijven schuiven eronderdoor!)
+      ctx.drawImage(woodOverlayCanvas, 0, 0, BOARD_W, BOARD_H);
+
+      // 5. Overige schijven rechts onderin als klein stapeltje indiceren
+      const inHand = activeSim ? Math.max(0, (gameState?.turnState?.discsInHand || 0)) : (gameState?.turnState?.discsInHand || 0);
+      if (gameState?.status === "PLAYING" && inHand > 0) {
+        ctx.save();
+        ctx.fillStyle = "rgba(20, 7, 3, 0.82)";
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(LANE_LEFT + 6, 825, 118, 24, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "700 12px Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`🪵 Nog: ${inHand} schijven`, LANE_LEFT + 14, 837);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================
+    // UI RENDERING
+    // =========================================================
+    function renderUI() {
+      const loginScreen = document.getElementById("login-screen");
+      const appScreen = document.getElementById("app-screen");
+      const mainLayout = document.getElementById("main-layout");
+
+      updateSoundUI();
+
+      if (!clientMode || (clientMode === "player" && myPlayerIndex === null)) {
+        loginScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        renderAdminModal();
+        return;
+      }
+
+      loginScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      mainLayout.classList.toggle("tv-mode", clientMode === "tv");
+
+      const players = Array.isArray(gameState?.players) ? gameState.players : [];
+      const headerId = document.getElementById("header-identity");
+
+      if (clientMode === "tv") {
+        headerId.innerHTML = "📺 Groot Scherm";
+        headerId.style.background = "rgba(245, 158, 11, 0.22)";
+        headerId.style.color = "#fde68a";
+      } else {
+        const me = players[myPlayerIndex];
+        headerId.innerHTML = `🪵 ${esc(me?.name || myPlayerName)}`;
+        headerId.style.background = me?.color || "#f59e0b";
+        headerId.style.color = "#fff";
+      }
+
+      renderTurnBannerAndControls();
+      renderLobbyPanel();
+      renderGatesAndScore();
+      renderLeaderboard();
+      renderLogs();
+      renderAdminModal();
+    }
+
+    function renderTurnBannerAndControls() {
+      const banner = document.getElementById("turn-banner");
+      const doneBar = document.getElementById("turn-done-bar");
+      const hintBar = document.getElementById("shoot-hint-bar");
+      if (!gameState) return;
+
+      const players = Array.isArray(gameState.players) ? gameState.players : [];
+
+      if (gameState.status === "LOBBY") {
+        banner.className = "turn-banner";
+        banner.innerHTML = `
+          <strong style="color:var(--gold-light); font-size:1.05rem;">⏳ Wachten in de Lobby (${players.length} deelnemer${players.length === 1 ? "" : "s"})</strong>
+          <div class="small-muted">Iedereen kan inloggen met zijn voornaam en straks om de beurt 30 schijven sjoelen!</div>
+        `;
+        doneBar.classList.add("hidden");
+        hintBar.classList.add("hidden");
+        return;
+      }
+
+      if (gameState.status === "FINISHED") {
+        const sorted = [...players].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+        const champ = sorted[0];
+        banner.className = "turn-banner my-turn";
+        banner.innerHTML = `
+          <strong style="color:#86efac; font-size:1.15rem;">
+            🏆 ${champ ? `${esc(champ.name)} wint het Sjoelbaktoernooi met ${champ.totalScore || 0} punten!` : "Toernooi afgelopen!"}
+          </strong>
+        `;
+        doneBar.innerHTML = `<button class="btn-gold" style="flex:1;" data-action="rematch">🔄 Nieuw Potje met dezelfde spelers</button>`;
+        doneBar.classList.remove("hidden");
+        hintBar.classList.add("hidden");
+
+        if (!confettiActive) {
+          confettiActive = true;
+          startConfetti();
+        }
+        if (shownWinnerGameId !== gameState.gameId) {
+          shownWinnerGameId = gameState.gameId;
+          openWinnerModal(sorted);
+        }
+        return;
+      }
+
+      confettiActive = false;
+      const curPlayer = players[gameState.turnIndex];
+      const ts = gameState.turnState || createFreshTurnState();
+      const isMyTurn = (clientMode === "player" && myPlayerIndex === gameState.turnIndex);
+
+      banner.className = `turn-banner ${isMyTurn ? "my-turn" : ""}`;
+      banner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.78rem; color:var(--gold-light); font-weight:700; text-transform:uppercase;">
+              ${isMyTurn ? "🟢 JIJ BENT AAN DE BEURT!" : "Nu aan de sjoelbak:"} • Ronde ${gameState.currentRound}/${gameState.totalRounds}
+            </div>
+            <div style="font-size:1.12rem; font-weight:800;">
+              ${esc(curPlayer?.name || "Speler")}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:#fde68a;">Onderbeurt ${ts.subRound}/3</div>
+            <div class="small-muted">${ts.discsInHand} schijven over</div>
+          </div>
+        </div>
+      `;
+
+      if (ts.turnComplete && !activeSim) {
+        const sc = calcSjoelScore(ts.gateCounts);
+        const nextIdx = (gameState.turnIndex + 1 < players.length) ? gameState.turnIndex + 1 : (gameState.currentRound < gameState.totalRounds ? 0 : -1);
+        const btnText = nextIdx !== -1
+          ? `➡️ Geef bak door aan ${esc(players[nextIdx].name)}`
+          : `🏆 Toernooi Afronden & Winnaar Tonen`;
+
+        doneBar.innerHTML = `
+          <div style="width:100%; background:rgba(34,197,94,0.18); border:1px solid #4ade80; border-radius:12px; padding:10px; text-align:center;">
+            <div style="font-weight:800; color:#86efac; margin-bottom:8px;">
+              🎉 Beurt klaar! Score: ${sc.total} punten (${sc.sets} setjes × 20 + ${sc.loosePts} los)
+            </div>
+            <button class="btn-green" style="width:100%;" data-action="next-turn">${btnText}</button>
+          </div>
+        `;
+        doneBar.classList.remove("hidden");
+        hintBar.classList.add("hidden");
+      } else {
+        doneBar.classList.add("hidden");
+        if (isMyTurn) {
+          hintBar.innerHTML = `👆 Sleep je schijf op de werplijn en veeg omhoog richting <strong>II, III, IV of I</strong>!`;
+          hintBar.classList.remove("hidden");
+        } else {
+          hintBar.innerHTML = `👀 Kijk mee hoe <strong>${esc(curPlayer?.name || "de speler")}</strong> sjoelt...`;
+          hintBar.classList.remove("hidden");
+        }
+      }
+    }
+
+    function renderLobbyPanel() {
+      const box = document.getElementById("lobby-control-panel");
+      if (!gameState || gameState.status !== "LOBBY") {
+        box.classList.add("hidden");
+        return;
+      }
+      const players = Array.isArray(gameState.players) ? gameState.players : [];
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <strong style="color:var(--gold-light); display:block; margin-bottom:6px;">🎮 Toernooi Starten</strong>
+        <label class="small-muted">Aantal rondes per speler:</label>
+        <select id="lobby-rounds-select" class="game-select" data-action="set-rounds">
+          <option value="1" ${gameState.totalRounds === 1 ? "selected" : ""}>1 Ronde (1×30 schijven p.p.)</option>
+          <option value="2" ${gameState.totalRounds === 2 ? "selected" : ""}>2 Rondes (2×30 schijven p.p.)</option>
+          <option value="3" ${gameState.totalRounds === 3 ? "selected" : ""}>3 Rondes (3×30 schijven p.p.)</option>
+        </select>
+        <button class="btn-green" style="width:100%;" data-action="start-tournament" ${players.length === 0 ? "disabled" : ""}>
+          ▶️ Start Sjoelbaktoernooi (${players.length} speler${players.length === 1 ? "" : "s"})
+        </button>
+      `;
+    }
+
+    function renderGatesAndScore() {
+      const ts = gameState?.turnState || createFreshTurnState();
+      const gc = activeSim ? activeSim.gateCounts : ts.gateCounts;
+      const sc = calcSjoelScore(gc);
+
+      document.getElementById("subround-pill").textContent =
+        gameState?.status === "PLAYING" ? `Onderbeurt ${ts.subRound}/3` : "";
+
+      document.getElementById("gate-summary-grid").innerHTML = GATES.map(g => `
+        <div class="gate-card">
+          <div class="gate-roman">${g.roman}</div>
+          <div class="gate-pts">${g.val} ${g.val === 1 ? "punt" : "punten"}</div>
+          <div class="gate-count">${gc?.[g.key] || 0}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("score-summary-strip").innerHTML = `
+        <div>
+          <div class="small-muted">Setjes (×20)</div>
+          <div style="font-weight:800; font-size:1.1rem; color:#fde68a;">${sc.sets}× = ${sc.sets * 20}</div>
+        </div>
+        <div>
+          <div class="small-muted">Losse schijven</div>
+          <div style="font-weight:800; font-size:1.1rem;">${sc.loosePts}</div>
+        </div>
+        <div>
+          <div class="small-muted">Rondescore</div>
+          <div class="score-big">${sc.total} pnt</div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const listEl = document.getElementById("leaderboard-list");
+      const players = Array.isArray(gameState?.players) ? gameState.players : [];
+      if (players.length === 0) {
+        listEl.innerHTML = `<div class="small-muted">Nog geen spelers aangemeld...</div>`;
+        return;
+      }
+
+      const ranked = players
+        .map((p, idx) => ({ ...p, origIdx: idx }))
+        .sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0) || a.origIdx - b.origIdx);
+
+      const medals = ["🥇", "🥈", "🥉"];
+      listEl.innerHTML = ranked.map((p, rank) => {
+        const isTurn = gameState?.status === "PLAYING" && gameState.turnIndex === p.origIdx;
+        const roundsStr = Array.isArray(p.roundScores) && p.roundScores.length
+          ? p.roundScores.join(" + ")
+          : "nog niet geweest";
+        return `
+          <div class="lb-row ${isTurn ? "active" : ""}">
+            <div class="lb-left">
+              <span>${medals[rank] || `${rank + 1}.`}</span>
+              <span class="lb-dot" style="background:${p.color || "#f59e0b"};"></span>
+              <div>
+                <div style="font-weight:700;">${esc(p.name)} ${isTurn ? "🎯" : ""}</div>
+                <div class="small-muted" style="font-size:0.74rem;">Rondes: ${esc(roundsStr)}</div>
+              </div>
+            </div>
+            <strong style="color:#86efac; font-size:1.05rem;">${p.totalScore || 0} pnt</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLogs() {
+      const logs = Array.isArray(gameState?.logs) ? gameState.logs : [];
+      document.getElementById("log-list").innerHTML = logs
+        .map(l => `<div class="log-item ${l.type || ""}">${esc(l.text)}</div>`)
+        .join("");
+    }
+
+    function renderAdminModal() {
+      const players = Array.isArray(gameState?.players) ? gameState.players : [];
+      const sel = document.getElementById("admin-rounds-select");
+      if (sel && gameState && document.activeElement !== sel) {
+        sel.value = String(gameState.totalRounds || 1);
+      }
+      document.getElementById("admin-players-list").innerHTML = players.length
+        ? players.map((p, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.05); padding:6px 10px; border-radius:8px;">
+              <span><strong style="color:${p.color};">●</strong> ${esc(p.name)} (${p.totalScore || 0} pnt)</span>
+              <button class="btn-ghost" style="padding:4px 8px; font-size:0.78rem;" data-action="kick-player" data-idx="${idx}">Verwijderen</button>
+            </div>
+          `).join("")
+        : `<div class="small-muted">Nog geen deelnemers.</div>`;
+    }
+
+    function openWinnerModal(sorted) {
+      const champ = sorted[0];
+      document.getElementById("winner-modal-title").textContent =
+        champ ? `Gefeliciteerd ${champ.name}!` : "Eindstand!";
+      const medals = ["🥇", "🥈", "🥉"];
+      document.getElementById("winner-podium").innerHTML = sorted.map((p, idx) => `
+        <div class="lb-row">
+          <div class="lb-left">
+            <span style="font-size:1.2rem;">${medals[idx] || `${idx + 1}.`}</span>
+            <strong>${esc(p.name)}</strong>
+          </div>
+          <strong style="color:#86efac;">${p.totalScore || 0} pnt</strong>
+        </div>
+      `).join("");
+      document.getElementById("winner-modal").classList.remove("hidden");
+    }
+
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#f59e0b", "#ef4444", "#22c55e", "#fde68a", "#ffffff", "#3b82f6"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        r: 4 + Math.random() * 6,
+        d: 2 + Math.random() * 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * 10
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.fillStyle = p.c;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.d;
+          p.x += Math.sin(frames * 0.04 + p.tilt) * 1.3;
+          if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+        });
+        frames++;
+        if (confettiActive && frames < 420) requestAnimationFrame(draw);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add("hidden"); }
+      }
+      draw();
+    }
+
+    // =========================================================
+    // FIREBASE ACTIES & EVENT LISTENERS
+    // =========================================================
+    async function ensureGameExists() {
+      await runTransaction(gameRef, cur => {
+        if (cur && cur.gameId) return cur;
+        return createFreshSjoelGame();
+      });
+    }
+
+    async function joinAsPlayer(rawName) {
+      const cleanName = rawName.trim();
+      if (!cleanName) return alert("Vul eerst je voornaam in!");
+      await ensureGameExists();
+
+      let assignedIdx = null;
+      let errMsg = null;
+
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        const players = Array.isArray(cur.players) ? [...cur.players] : [];
+        const existingIdx = players.findIndex(p => p.name && p.name.toLowerCase() === cleanName.toLowerCase());
+        if (existingIdx !== -1) {
+          assignedIdx = existingIdx;
+          return cur;
+        }
+        if (players.length >= 12) {
+          errMsg = "Er kunnen maximaal 12 spelers meedoen!";
+          return;
+        }
+        const idx = players.length;
+        players.push({
+          id: "p_" + Date.now() + "_" + idx,
+          name: cleanName,
+          color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+          roundScores: [],
+          totalScore: 0
+        });
+        cur.players = players;
+        assignedIdx = idx;
+        addLog(cur, `👋 ${cleanName} doet mee aan het Sjoelbaktoernooi!`, "info");
+        return cur;
+      });
+
+      if (errMsg) return alert(errMsg);
+      if (assignedIdx !== null) {
+        clientMode = "player";
+        myPlayerName = cleanName;
+        myPlayerIndex = assignedIdx;
+        localStorage.setItem("sjoel_mode", "player");
+        localStorage.setItem("sjoel_name", cleanName);
+        if (localStorage.getItem("sjoel_muted") === null) isMuted = true;
+        renderUI();
+      }
+    }
+
+    async function advanceTurnOrFinish() {
+      await runTransaction(gameRef, cur => {
+        if (!cur || cur.status !== "PLAYING") return cur;
+        const players = Array.isArray(cur.players) ? cur.players : [];
+        if (players.length === 0) return cur;
+
+        // Als spelleider beurt voortijdig overslaat, tel huidige stand mee
+        if (!cur.turnState?.turnComplete) {
+          const sc = calcSjoelScore(cur.turnState?.gateCounts);
+          const p = players[cur.turnIndex];
+          const scores = Array.isArray(p.roundScores) ? [...p.roundScores] : [];
+          scores.push(sc.total);
+          p.roundScores = scores;
+          p.totalScore = scores.reduce((a, b) => a + b, 0);
+          addLog(cur, `⏭️ Beurt van ${p.name} afgerond (${sc.total} pnt).`, "info");
+        }
+
+        if (cur.turnIndex + 1 < players.length) {
+          cur.turnIndex += 1;
+        } else if ((cur.currentRound || 1) < (cur.totalRounds || 1)) {
+          cur.currentRound = (cur.currentRound || 1) + 1;
+          cur.turnIndex = 0;
+          addLog(cur, `🔔 Ronde ${cur.currentRound} van ${cur.totalRounds} is begonnen!`, "info");
+        } else {
+          cur.status = "FINISHED";
+          const champ = [...players].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0))[0];
+          addLog(cur, `🏆 Toernooi afgelopen! ${champ?.name || ""} wint met ${champ?.totalScore || 0} punten!`, "win");
+          return cur;
+        }
+
+        cur.turnState = createFreshTurnState();
+        cur.lastShot = null;
+        return cur;
+      });
+    }
+
+    // Canvas aanraak- & muisbesturing voor schuiven
+    (function setupCanvasInput() {
+      const canvas = document.getElementById("sjoel-canvas");
+      if (!canvas) return;
+
+      canvas.addEventListener("pointerdown", e => {
+        if (!canMyPlayerShoot()) return;
+        ensureAudioContext();
+        const pos = getCanvasLogicalPos(e);
+        if (pos.y < 640) return;
+
+        isDragging = true;
+        aimX = Math.max(LANE_LEFT + DISC_R + 4, Math.min(LANE_RIGHT - DISC_R - 4, pos.x));
+        dragStart = { x: pos.x, y: pos.y, t: performance.now() };
+        dragCurrent = { x: pos.x, y: pos.y };
+        dragSamples = [{ x: pos.x, y: pos.y, t: performance.now() }];
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      canvas.addEventListener("pointermove", e => {
+        if (!isDragging || !canMyPlayerShoot()) return;
+        const pos = getCanvasLogicalPos(e);
+        dragCurrent = pos;
+        const now = performance.now();
+        dragSamples.push({ x: pos.x, y: pos.y, t: now });
+        while (dragSamples.length > 2 && now - dragSamples[0].t > 75) {
+          dragSamples.shift();
+        }
+
+        // Als vinger nog in werpzone blijft, schuif schijf mee over de breedte
+        if (pos.y > 755 && Math.abs(pos.y - dragStart.y) < 18) {
+          aimX = Math.max(LANE_LEFT + DISC_R + 4, Math.min(LANE_RIGHT - DISC_R - 4, pos.x));
+          dragStart.x = pos.x;
+        }
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        const pending = computePendingShot();
+        isDragging = false;
+        dragStart = null;
+        dragCurrent = null;
+        dragSamples = [];
+        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (pending) {
+          launchShot(pending);
+        }
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+    })();
+
+    document.getElementById("btn-join-player").addEventListener("click", () => {
+      joinAsPlayer(document.getElementById("player-name-input").value);
+    });
+    document.getElementById("player-name-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") joinAsPlayer(e.target.value);
+    });
+    document.getElementById("btn-join-tv").addEventListener("click", () => {
+      clientMode = "tv";
+      localStorage.setItem("sjoel_mode", "tv");
+      if (localStorage.getItem("sjoel_muted") === null) isMuted = false;
+      ensureAudioContext();
+      renderUI();
+    });
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      clientMode = null;
+      myPlayerIndex = null;
+      localStorage.removeItem("sjoel_mode");
+      stopSlideAudio();
+      renderUI();
+    });
+
+    document.getElementById("btn-sound-toggle").addEventListener("click", toggleSound);
+    document.getElementById("btn-sound-login").addEventListener("click", toggleSound);
+    document.getElementById("volume-slider").addEventListener("input", e => {
+      soundVolume = parseFloat(e.target.value);
+      localStorage.setItem("sjoel_volume", String(soundVolume));
+    });
+
+    document.getElementById("btn-open-admin").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
+    document.getElementById("btn-open-admin-login").addEventListener("click", () => document.getElementById("admin-modal").classList.remove("hidden"));
+    document.getElementById("btn-close-admin").addEventListener("click", () => document.getElementById("admin-modal").classList.add("hidden"));
+    document.getElementById("btn-close-winner").addEventListener("click", () => document.getElementById("winner-modal").classList.add("hidden"));
+
+    document.getElementById("admin-rounds-select").addEventListener("change", async e => {
+      const val = Number(e.target.value) || 1;
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        cur.totalRounds = val;
+        return cur;
+      });
+    });
+
+    document.getElementById("btn-admin-start").addEventListener("click", async () => {
+      await runTransaction(gameRef, cur => {
+        if (!cur || !Array.isArray(cur.players) || cur.players.length === 0) return cur;
+        cur.status = "PLAYING";
+        cur.currentRound = 1;
+        cur.turnIndex = 0;
+        cur.turnState = createFreshTurnState();
+        cur.lastShot = null;
+        addLog(cur, `🔔 Het Sjoelbaktoernooi is gestart! ${cur.players[0].name} mag beginnen.`, "info");
+        return cur;
+      });
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-admin-skip").addEventListener("click", async () => {
+      await advanceTurnOrFinish();
+      document.getElementById("admin-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-admin-rematch").addEventListener("click", async () => {
+      if (!confirm("Nieuw potje starten met dezelfde spelers en alle scores op 0?")) return;
+      const fresh = createFreshSjoelGame(gameState?.players || [], gameState?.totalRounds || 1);
+      await set(gameRef, fresh);
+      shownWinnerGameId = null;
+      activeSim = null;
+      document.getElementById("admin-modal").classList.add("hidden");
+      document.getElementById("winner-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-rematch-winner").addEventListener("click", async () => {
+      const fresh = createFreshSjoelGame(gameState?.players || [], gameState?.totalRounds || 1);
+      await set(gameRef, fresh);
+      shownWinnerGameId = null;
+      activeSim = null;
+      document.getElementById("winner-modal").classList.add("hidden");
+    });
+
+    document.getElementById("btn-admin-newgame").addEventListener("click", async () => {
+      if (!confirm("Alle spelers en scores volledig resetten?")) return;
+      await set(gameRef, createFreshSjoelGame([], 1));
+      localStorage.removeItem("sjoel_name");
+      myPlayerName = "";
+      myPlayerIndex = null;
+      shownWinnerGameId = null;
+      activeSim = null;
+      if (clientMode === "player") clientMode = null;
+      document.getElementById("admin-modal").classList.add("hidden");
+      document.getElementById("winner-modal").classList.add("hidden");
+      renderUI();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+        ["stand", "logs", "rules"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== activeTab);
+        });
+      });
+    });
+
+    document.body.addEventListener("change", async e => {
+      const target = e.target.closest("[data-action='set-rounds']");
+      if (!target) return;
+      const val = Number(target.value) || 1;
+      await runTransaction(gameRef, cur => {
+        if (!cur) return cur;
+        cur.totalRounds = val;
+        return cur;
+      });
+    });
+
+    document.body.addEventListener("click", async e => {
+      const target = e.target.closest("[data-action]");
+      if (!target || !gameState) return;
+      const action = target.dataset.action;
+
+      if (action === "start-tournament") {
+        await runTransaction(gameRef, cur => {
+          if (!cur || cur.status !== "LOBBY" || !Array.isArray(cur.players) || cur.players.length === 0) return cur;
+          cur.status = "PLAYING";
+          cur.currentRound = 1;
+          cur.turnIndex = 0;
+          cur.turnState = createFreshTurnState();
+          cur.lastShot = null;
+          addLog(cur, `🔔 Het Sjoelbaktoernooi is gestart! ${cur.players[0].name} mag beginnen.`, "info");
+          return cur;
+        });
+      } else if (action === "next-turn") {
+        await advanceTurnOrFinish();
+      } else if (action === "rematch") {
+        const fresh = createFreshSjoelGame(gameState?.players || [], gameState?.totalRounds || 1);
+        await set(gameRef, fresh);
+        shownWinnerGameId = null;
+        activeSim = null;
+      } else if (action === "kick-player") {
+        const idx = Number(target.dataset.idx);
+        await runTransaction(gameRef, cur => {
+          if (!cur || !Array.isArray(cur.players)) return cur;
+          const removed = cur.players.splice(idx, 1)[0];
+          if (cur.turnIndex >= cur.players.length) cur.turnIndex = 0;
+          if (removed) addLog(cur, `🚪 ${removed.name} is uit de lijst gehaald.`, "info");
+          return cur;
+        });
+      }
+    });
+
+    async function init() {
+      createWoodTextures();
+      updateSoundUI();
+      requestAnimationFrame(renderLoop);
+
+      try {
+        await ensureGameExists();
+      } catch (err) {
+        document.getElementById("login-status").innerHTML =
+          `<span style="color:#fca5a5;">⚠️ Kan geen verbinding maken met Firebase. Controleer je database-regels!</span>`;
+        return;
+      }
+
+      onValue(gameRef, snap => {
+        const data = snap.val();
+        if (!data) return;
+        gameState = data;
+
+        const players = Array.isArray(data.players) ? data.players : [];
+        if (clientMode === "player" && myPlayerName) {
+          const matchIdx = players.findIndex(p => p.name && p.name.toLowerCase() === myPlayerName.toLowerCase());
+          myPlayerIndex = matchIdx !== -1 ? matchIdx : null;
+          if (myPlayerIndex === null) {
+            clientMode = null;
+            localStorage.removeItem("sjoel_mode");
+          }
+        }
+
+        if (data.lastShot && data.lastShot.shotId && data.lastShot.shotId !== lastAnimatedShotId) {
+          startShotAnimation(data.lastShot);
+        }
+
+        renderUI();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
